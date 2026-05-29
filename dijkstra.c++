@@ -130,7 +130,13 @@ int main() {
     cout << "Iniciando Dijkstra a partir do no " << inicio_original << " (indice 0)..." << endl;
     auto t1 = chrono::high_resolution_clock::now();
 
+    // Contadores para estatísticas
     long long visitados = 0;
+    long long relaxamentos = 0;
+    long long decrease_key = 0;
+    float dist_min = INF, dist_max = 0, dist_soma = 0;
+    int dist_count = 0;
+    
     while(!pq.empty()) {
         float d = pq.top().d;
         int u = pq.top().u;
@@ -141,9 +147,12 @@ int main() {
 
         for(auto& edge : adj[u]) {
             float nova_dist = dist[u] + edge.peso;
+            relaxamentos++;
+            
             if(nova_dist < dist[edge.destino]) {
                 dist[edge.destino] = nova_dist;
                 pq.push({nova_dist, edge.destino});
+                decrease_key++;
             }
         }
     }
@@ -151,15 +160,65 @@ int main() {
     auto t2 = chrono::high_resolution_clock::now();
     chrono::duration<double> tempo = t2 - t1;
     
-    cout << "Dijkstra finalizado!" << endl;
-    cout << "Nos processados: " << visitados << endl;
+    // Calcule estatísticas de distâncias
+    int nós_alcançáveis = 0;
+    for(int i = 0; i < max_no; i++) {
+        if(dist[i] < INF) {
+            nós_alcançáveis++;
+            dist_min = min(dist_min, dist[i]);
+            dist_max = max(dist_max, dist[i]);
+            dist_soma += dist[i];
+            dist_count++;
+        }
+    }
+    
+    float dist_media = (dist_count > 0) ? dist_soma / dist_count : 0;
+    
+    // Validação: verificar propriedade de triangularidade (amostra)
+    int erros_triangularidade = 0;
+    int amostras_verificadas = 0;
+    const int AMOSTRAS = min(10000, (int)lidas / 100);
+    
+    for(int i = 0; i < max_no && amostras_verificadas < AMOSTRAS; i++) {
+        for(auto& edge : adj[i]) {
+            if(dist[i] + edge.peso < dist[edge.destino] - 1e-6f) {
+                erros_triangularidade++;
+            }
+            amostras_verificadas++;
+        }
+    }
+    
+    cout << "\n=== DIJKSTRA FINALIZADO ===" << endl;
     cout << "Tempo total: " << tempo.count() << " segundos." << endl;
+    
+    cout << "\n--- ESTATÍSTICAS DE EXECUÇÃO ---" << endl;
+    cout << "Nós processados: " << visitados << endl;
+    cout << "Relaxamentos totais: " << relaxamentos << endl;
+    cout << "Operações decrease-key: " << decrease_key << endl;
+    cout << "Taxa: " << (double)relaxamentos / tempo.count() / 1e6 << " M ops/s" << endl;
+    
+    cout << "\n--- COBERTURA ---" << endl;
+    cout << "Nós alcançáveis: " << nós_alcançáveis << " / " << max_no << " (" 
+         << (100.0 * nós_alcançáveis / max_no) << "%)" << endl;
+    
+    cout << "\n--- DISTÂNCIAS (ESTATÍSTICAS) ---" << endl;
+    cout << "Mínima: " << dist_min << " km" << endl;
+    cout << "Máxima: " << dist_max << " km" << endl;
+    cout << "Média: " << dist_media << " km" << endl;
+    
+    cout << "\n--- VALIDAÇÃO ---" << endl;
+    if(erros_triangularidade == 0) {
+        cout << "✅ Propriedade de triangularidade: VÁLIDA" << endl;
+        cout << "   (" << amostras_verificadas << " arestas verificadas)" << endl;
+    } else {
+        cout << "⚠️  Erros de triangularidade: " << erros_triangularidade << endl;
+    }
 
-    cout << "\nPrimeiras distancias a partir do no " << inicio << ":" << endl;
+    cout << "\n--- PRIMEIRAS 10 DISTÂNCIAS ---" << endl;
     int mostrados = 0;
     for (int i = 0; i < max_no && mostrados < 10; i++) {
         if (dist[i] < INF) {
-            cout << "  no " << i << " -> " << dist[i] << " metros" << endl;
+            cout << "  no " << i << " -> " << dist[i] << " km" << endl;
             mostrados++;
         }
     }
