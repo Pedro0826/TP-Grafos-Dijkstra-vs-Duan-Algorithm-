@@ -271,8 +271,11 @@ cd output
 # Total de nos: 16829459
 # Encontrando nos alcancaveis...
 # Nos alcancaveis: 16731609
-# Dijkstra finalizado!
-# Tempo total: 3.71 segundos.
+# Sucesso: 34069397 arestas carregadas.
+# Iniciando Dijkstra a partir do no 16829423 (indice 0)...
+#
+# === DIJKSTRA FINALIZADO ===
+# Tempo total: 11.06 segundos.
 ```
 
 ### Executar BMSSP
@@ -284,8 +287,10 @@ cd output
 # Output esperado:
 # Carregando 34069397 arestas...
 # ...
-# BMSSP finalizado!
-# Tempo total: 37.34 segundos.
+# Iniciando BMSSP a partir do no 9115290...
+#
+# === BMSSP FINALIZADO ===
+# Tempo total: 164.27 segundos.
 ```
 
 ---
@@ -296,7 +301,7 @@ cd output
 
 | Métrica | Dijkstra | BMSSP | Vencedor |
 |---------|----------|-------|----------|
-| **Tempo** | **3.71s** | **37.34s** | ✅ Dijkstra (10.1x) |
+| **Tempo** | **11.06s** | **164.27s** | ✅ Dijkstra (14.85x) |
 | Nós Processados | 16.731.609 | 16.731.609 | - |
 | Arestas | 34.069.397 | 34.069.397 | - |
 | Memória | ~500MB | ~800MB | ✅ Dijkstra |
@@ -322,6 +327,20 @@ cd output
 
 ---
 
+## 🖼️ Gráficos
+
+Os gráficos do relatório podem ser gerados com o script abaixo e ficam em output/graficos.
+
+```bash
+python3 gerar_graficos_relatorio.py
+```
+
+Arquivos gerados:
+- output/graficos/tempo_total.png
+- output/graficos/fator_lentidao.png
+- output/graficos/distancias_estatisticas.png
+- output/graficos/operacoes_dijkstra.png
+
 ## 📁 Estrutura do Projeto
 
 ```
@@ -331,6 +350,7 @@ TP-Grafos-Dijkstra-vs-Duan-Algorithm-/
 ├── bmssp.hpp                 # Header BMSSP (biblioteca)
 ├── extrair_mg.py             # Extração OSM → CSV
 ├── gerar_lista.py            # CSV → Binário
+├── gerar_graficos_relatorio.py # Gera gráficos do relatório
 ├── debug_bin.py              # Debug do arquivo binário
 ├── test_bmssp.c++            # Teste unitário BMSSP
 ├── grafo_minas.bin           # ❌ Dataset (400MB+) - NÃO INCLUÍDO
@@ -346,6 +366,7 @@ TP-Grafos-Dijkstra-vs-Duan-Algorithm-/
 output/
 ├── dijkstra.exe              # ✅ Executável Dijkstra (gerado após compilação)
 ├── bmssp.exe                 # ✅ Executável BMSSP (gerado após compilação)
+└── graficos/                 # ✅ Gráficos do relatório (gerados via script)
 └── [outros arquivos de saída]
 ```
 
