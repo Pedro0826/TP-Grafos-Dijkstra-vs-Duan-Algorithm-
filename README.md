@@ -77,25 +77,7 @@ A base de dados foi extraída do **OpenStreetMap**, um projeto colaborativo de m
 
 ### Problemas Encontrados e Soluções
 
-#### 1. **Encoding UTF-16 nos Arquivos Python**
-**Problema:** Arquivos `.py` estavam em UTF-16, causando erro de sintaxe.
-
-```
-SyntaxError: Non-UTF-8 code starting with '\xff'
-```
-
-**Solução:**
-```powershell
-# Converter para UTF-8
-$content = Get-Content 'arquivo.py' -Encoding Unicode
-$content | Set-Content 'arquivo.py' -Encoding UTF8
-```
-
-Arquivos corrigidos:
-- `extrair_mg.py`
-- `gerar_lista.py`
-
-#### 2. **Mapeamento de Nós para Reduzir Memória**
+#### 1. **Mapeamento de Nós para Reduzir Memória**
 **Problema:** BMSSP tentava alocar estruturas para todos os 16.8M nós, causando `std::bad_alloc`.
 
 **Solução:** Pré-processamento com BFS
@@ -106,7 +88,7 @@ Arquivos corrigidos:
 
 Benefício: Redução de ~5% na alocação de memória e eliminação de nós isolados.
 
-#### 3. **Pipeline de Tratamento Completo**
+#### 2. **Pipeline de Tratamento Completo**
 
 ```
 [grafo_minas.csv]
