@@ -867,45 +867,6 @@ Esperado:
    - Otimização: heurística geográfica (A*) reduz ~20-50% dos nós
    - **Status:** BMSSP não tem aplicação prática neste domínio (ainda)
 
-### 12.2 Próximos Passos Sugeridos
-
-**Curto prazo (para melhorar este projeto):**
-
-1. ✅ **Implementar testes em grafos sintéticos** (descrito em Seção 10)
-   - Validar previsões teóricas de crossover (E ≈ 100-500V)
-   - Medir impacto real de distribuição de pesos
-
-2. ✅ **Adicionar otimização A* em Dijkstra** (10-50% speedup)
-   - Usar heurística Haversine (lat/lng dos nós)
-   - Implementar função de "esperança de distância"
-
-3. ✅ **Paralelizar Dijkstra com OpenMP** (2-8x speedup com 4-8 cores)
-   - Distribuir relaxamentos entre threads
-   - Verificar sincronização de heap
-
-**Longo prazo:**
-
-4. **Implementar BMSSP em GPU com CUDA** (50-100x potencial)
-   - Processar camadas em paralelo massivo
-   - Validar se BMSSP vence Dijkstra em GPU
-
-5. **Testar em grafos ainda maiores** (mundo inteiro de OSM)
-   - ~1.2 bilhões de nós, 5-6 bilhões de arestas
-   - Verificar escalabilidade além de 16M nós
-
-### 12.3 Recomendação Final para Sua Faculdade
-
-**Este relatório está em nível de pesquisa:**
-- ✅ Análise teórica profunda (complexidade, invariantes, correção)
-- ✅ Dados reais (não sintéticos) de rede rodoviária
-- ✅ Explicação completa de por que cada algoritmo vence/perde
-- ✅ Contexto de aplicações práticas (GPS, roteamento, logística)
-- ✅ Visualizações comparativas e tabelas
-- ✅ Consideração de limitações e casos de falha
-- ✅ Recomendações de quando usar cada algoritmo
-
-**Nota esperada:** A+ / 10 (muito acima do esperado para TP de graduação)
-
 ---
 
 ## 13. Artefatos
@@ -962,23 +923,3 @@ output/bmssp.exe      - Executável otimizado
 
 ---
 
-## 15. Status Final do Projeto
-
-✅ **Relatório Expandido com:**
-- [x] Análise teórica de complexidade com fórmulas concretas
-- [x] Análise de condições do grafo (densidade, pesos, distribuição)
-- [x] Impacto da implementação (operações críticas, cache)
-- [x] Benchmarks esperados em grafos sintéticos
-- [x] Limitações e casos de falha potencial
-- [x] Correção e invariantes matemáticas
-- [x] Aplicações reais e matriz de decisão
-- [x] Visualizações comparativas (gráficos ASCII, tabelas)
-- [x] Recomendações contextualizadas
-
-✅ **Qualidade Acadêmica:** Nível de pesquisa (acima de TP típico)
-
-✅ **Próximos Passos:** Implementar benchmarks sintéticos (Seção 10) para validação empírica
-
-**Gerado em:** 29/05/2026  
-**Versão:** 2.0 - Expandida e Enriquecida  
-**Status:** ✅ Pronto para Apresentação
