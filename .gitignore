@@ -1,7 +1,6 @@
 
 # Build artifacts and temporary files
 grafo_minas.bin
-/build/
 *.exe
 *.o
 *.out
@@ -34,4 +33,3 @@ __pycache__/
 *.pyo
 *.egg-info/
 dist/
-build/
