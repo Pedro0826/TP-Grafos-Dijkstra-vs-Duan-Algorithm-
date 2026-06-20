@@ -392,28 +392,6 @@ Inclui:
 
 ---
 
-## 📋 Requisitos
-
-### Compilação
-
-- **GCC 9+** (ou Clang 10+, MSVC 2019+)
-- **C++ 20** (apenas para BMSSP)
-- **CMake 3.10+** (opcional, não usado atualmente)
-
-### Execução
-
-- **RAM:** 2GB+ recomendado
-- **Disco:** 2GB para dados temporários
-- **OS:** Windows, Linux, macOS
-
-### Pré-processamento de Dados
-
-- **Python 3.8+**
-- **Bibliotecas:** (automaticamente detectadas)
-- **Osmium CLI:** Para extrair arquivos .pbf
-
----
-
 ## 📄 Documentação Adicional
 
 - [INSTRUMENTATION_GUIDE.md](docs/INSTRUMENTATION_GUIDE.md) - Como adicionar logs/profiling
