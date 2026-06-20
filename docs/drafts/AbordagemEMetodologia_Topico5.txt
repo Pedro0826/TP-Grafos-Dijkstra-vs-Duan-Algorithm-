@@ -1,0 +1,31 @@
+Abordagem e Metodologia
+
+Construção e Preparação do Grafo
+
+O grafo da rede rodoviária de Minas Gerais foi extraído do OpenStreetMap por meio do Geofabrik, usando a ferramenta Osmium para converter o arquivo original (minas-gerais-latest.osm.pbf, ~200MB) em uma tabela simples de arestas (origem, destino, distância em km), totalizando 34.069.397 linhas. Essa tabela foi depois transformada em um arquivo binário (grafo_minas.bin), que carrega muito mais rápido do que o texto puro.
+
+Na primeira tentativa de rodar o BMSSP, o programa travou com um erro de falta de memória. O motivo foi simples: o BMSSP tentava reservar espaço para todos os 16.829.459 nós do grafo, mas uma pequena parte deles não tinha nenhuma ligação real com o ponto de partida escolhido, ou seja, eram nós “soltos” que não precisavam de espaço reservado. A solução foi fazer, antes de rodar qualquer um dos dois algoritmos, uma busca em largura (BFS) a partir do nó inicial para descobrir exatamente quais nós são realmente alcançáveis. Esses nós alcançáveis foram então renumerados em sequência (0, 1, 2...), eliminando os nós inúteis da contagem. Essa etapa foi aplicada igualmente para Dijkstra e BMSSP, garantindo que os dois algoritmos trabalhassem sobre o mesmo grafo “limpo”, sem diferenças de memória que pudessem distorcer a comparação.
+
+Como o Dijkstra Funciona na Prática
+
+A implementação do Dijkstra (dijkstra.c++) usa uma estrutura chamada fila de prioridade, que funciona como uma lista que sempre devolve o item de menor valor quando é consultada:
+
+struct ElementoFila {    float d;      // distância acumulada    int u;        // nó remapeado}; priority_queue<ElementoFila, vector<ElementoFila>,               greater<ElementoFila>> pq; pq.push({0.0f, origem});while (!pq.empty()) {    auto [d, u] = pq.top(); pq.pop();    if (d > dist[u]) continue;    for (auto& [v, w] : adj[u]) {        if (dist[u] + w < dist[v]) {            dist[v] = dist[u] + w;            pq.push({dist[v], v});        }    }}
+
+Na prática, o programa funciona assim: primeiro, todas as arestas são carregadas na memória. Em seguida, o nó de partida (por exemplo, o nó 16.829.423, renumerado para o índice 0) entra na fila com distância zero. A partir daí, o algoritmo repete o mesmo passo várias vezes: pega da fila o nó mais próximo da origem que ainda não foi confirmado, olha todas as estradas que saem dele e verifica, para cada vizinho, se chegar até ele passando por esse nó é mais rápido do que o caminho já conhecido. Se for, a distância do vizinho é atualizada e ele entra na fila para ser processado depois. Isso se repete até a fila esvaziar, quando todas as menores distâncias já estão calculadas. A linha if (d > dist[u]) continue; apenas ignora entradas “velhas” da fila, que ficaram desatualizadas porque o nó já tinha sido confirmado com uma distância menor.
+
+Como o BMSSP Funciona na Prática
+
+Em vez de programar o BMSSP do zero — o que poderia introduzir erros e diferenças em relação ao algoritmo original proposto por Duan et al. (2025) —, foi usada a implementação oficial disponibilizada pelos próprios autores (repositório lcs147/bmssp). A integração no projeto (bmssp.c++) foi feita assim:
+
+#include "bmssp.hpp" spp::bmssp<T> solver(max_no);for (auto& [u, v, w] : arestas) {    solver.addEdge(u, v, w);}solver.prepare_graph(false);auto [dist, pred] = solver.execute(inicio);
+
+O valor de max_no foi ajustado para o número de nós já filtrados pela BFS, e não para o total bruto do grafo original — foi exatamente essa correção que resolveu o erro de memória mencionado antes.
+
+Na prática, o funcionamento é diferente do Dijkstra: depois que todas as arestas são adicionadas com addEdge, o comando prepare_graph(false) faz um trabalho que o Dijkstra não precisa fazer, que é organizar o grafo em grupos. Nessa etapa, o algoritmo identifica certos nós estratégicos — os pivôs — que servem como “representantes” de uma região do grafo com muitos vizinhos próximos. Em vez de processar um nó por vez como o Dijkstra faz, o BMSSP processa esses grupos de nós de uma vez só, em lote, usando os pivôs como ponto de partida de cada grupo. Por fim, solver.execute(inicio) roda o algoritmo a partir do nó escolhido (no exemplo, o nó 9.115.290) e devolve duas informações: as distâncias mínimas até cada nó, e o caminho usado para chegar até eles, o que permite reconstruir a rota completa e confirmar se os resultados batem com os do Dijkstra.
+
+Como a Comparação Foi Feita
+
+Para que a comparação fosse justa, os dois programas foram compilados com as mesmas opções de otimização (-O3 -march=native), com a única diferença sendo o uso do padrão C++20 no BMSSP, exigido pela biblioteca oficial. Ambos leram o mesmo arquivo binário do grafo, passaram pela mesma etapa de BFS e renumeração de nós, e foram executados na mesma máquina, um após o outro, partindo de pontos de origem fixos definidos para cada teste.
+
+Durante cada execução, foram registrados: o tempo total gasto, a quantidade de nós e arestas processados, o quanto de memória o programa usou no pico, e as distâncias finais calculadas para os nós de destino, usadas para confirmar se os dois algoritmos chegaram às mesmas respostas. Essas medições foram feitas automaticamente dentro do próprio código (contando o tempo com a biblioteca chrono e verificando o uso de memória do processo), e os gráficos de comparação foram gerados depois, a partir desses dados, pelo script gerar_graficos_relatorio.py.

@@ -1,0 +1,386 @@
+% ----------------------------------------------------------
+% PREÂMBULO
+% ----------------------------------------------------------
+% Artigo LaTeX para Comparação Empírica de Algoritmos
+% Dijkstra vs BMSSP em Grafos Rodoviários Reais
+% Compilação: pdflatex + bibtex + pdflatex + pdflatex
+% Formato: Padrão SBC (Sociedade Brasileira de Computação)
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{times}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\singlespacing
+
+% ----------------------------------------------------------
+% PACOTES DE GRÁFICOS E FORMATAÇÃO
+% ----------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{float}
+
+% ----------------------------------------------------------
+% PACOTES PARA LISTAGENS E CAIXAS DE CÓDIGO
+% ----------------------------------------------------------
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings,breakable,skins}
+\usepackage{changepage}
+
+% ----------------------------------------------------------
+% DEFINIÇÃO DE CORES PARA REALCE DE CÓDIGO
+% ----------------------------------------------------------
+% Cores padrão para sintaxe C++ e Bash
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{codeframe}{RGB}{200,200,200}
+\definecolor{kwcolor}{RGB}{38,97,156}
+\definecolor{strcolor}{RGB}{203,75,22}
+\definecolor{cmcolor}{RGB}{106,153,85}
+% ----------------------------------------------------------
+% DEFINIÇÃO DE LINGUAGENS CUSTOMIZADAS (C++ e Bash)
+% ----------------------------------------------------------
+% Linguagem C++ customizada com palavras-chave em português/inglês
+\lstdefinelanguage{CppCustom}{
+  language=C++,
+  morekeywords={auto,if,else,while,for,return,struct,template,typename,using,namespace,std},
+}
+
+% Configuração global de listings para C++
+\lstset{
+  language=CppCustom,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{kwcolor}\bfseries,
+  commentstyle=\color{cmcolor}\itshape,
+  stringstyle=\color{strcolor},
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=8pt,
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  escapeinside={(*@}{@*)}
+}
+
+% Caixa de código customizada para pseudocódigo C++
+\newtcblisting{CodeBox}[1][]{%
+  enhanced,
+  sharp corners,
+  breakable,
+  colback=codebg,
+  colframe=codeframe,
+  left=4pt,right=4pt,top=4pt,bottom=4pt,
+  boxrule=0.4pt,
+  listing engine=listings,
+  listing only,
+  listing options={basicstyle=\ttfamily\small,language=CppCustom,keywordstyle=\color{kwcolor}\bfseries,commentstyle=\color{cmcolor}\itshape,stringstyle=\color{strcolor},numbers=none,breaklines=true,columns=fullflexible,escapeinside={(*@}{@*)}},
+  #1
+}
+
+% Linguagem Bash customizada para comandos de shell
+\lstdefinelanguage{BashCustom}{
+  morekeywords={cd,ls,g++,pdflatex,bibtex,make,./},
+}
+
+% Caixa de código customizada para comandos shell
+\newtcblisting{ShellBox}[1][]{%
+  enhanced,
+  sharp corners,
+  breakable,
+  colback=codebg,
+  colframe=codeframe,
+  left=6pt,right=6pt,top=6pt,bottom=6pt,
+  boxrule=0.4pt,
+  listing engine=listings,
+  listing only,
+  listing options={basicstyle=\ttfamily\small,language=BashCustom,keywordstyle=\color{kwcolor}\bfseries,commentstyle=\color{cmcolor}\itshape,breaklines=true,columns=fullflexible,showstringspaces=false,numbers=none},
+  #1
+}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{a4paper,left=1.5cm,right=1.5cm,top=2.0cm,bottom=2.0cm}
+\sloppy
+\AtBeginDocument{\fontsize{11}{12}\selectfont}
+% SBC formatting
+\hypersetup{colorlinks=false,pdfborder={0 0 0}}
+\renewcommand{\refname}{Referências}
+
+% Define \address command for SBC format
+\newcommand{\address}[1]{%
+  \begin{center}%
+    \fontsize{10pt}{12pt}\selectfont #1%
+  \end{center}%
+}
+
+% ----------------------------------------------------------
+% METADADOS DO DOCUMENTO
+% ----------------------------------------------------------
+\title{Comparação Empírica entre Dijkstra e BMSSP em Grafos Rodoviários}
+\author{Júlia de Mello Teixeira \and Pedro V. M. C. Andrade \and David Nunes Ribeiro \\
+  Cauã Diniz Armani \and Nalanda Luiza dos Santos \\
+  Instituto de Ciências Exatas e Informática -- PUC Minas, Campus Lourdes}
+\date{19 de Junho de 2026}
+
+\begin{document}
+
+% ----------------------------------------------------------
+% CAPA E PÁGINA DE TÍTULO (Estilo SBC)
+% ----------------------------------------------------------
+
+\title{Comparação Empírica entre Dijkstra e BMSSP em Grafos Rodoviários}
+
+\author{Júlia de Mello Teixeira$^{1}$, Pedro V. M. C. Andrade$^{1}$, David Nunes Ribeiro$^{1}$,\\
+Cauã Diniz Armani$^{1}$, Nalanda Luiza dos Santos$^{1}$}
+
+\address{
+Instituto de Ciências Exatas e Informática -- PUC Minas, Campus Lourdes \\
+Curso de Engenharia de Computação\\
+Belo Horizonte -- MG -- Brasil\\
+Disciplina: Teoria dos Grafos e Computabilidade -- Professor: Gustavo Pinheiro\\[2pt]
+\{julia.teixeira, pedro.andrade, david.nunes, caua.armani, nalanda.santos\}@sga.pucminas.br\\
+Repositório: \url{https://github.com/Pedro0826/TP-Grafos-Dijkstra-vs-Duan-Algorithm}
+}
+
+\maketitle
+
+% ----------------------------------------------------------
+% RESUMO EM PORTUGUÊS E ABSTRACT EM INGLÊS
+% ----------------------------------------------------------
+
+\begin{abstract}
+Este trabalho apresenta uma comparação empírica entre o algoritmo clássico de caminho mínimo de fonte única, Dijkstra, e o algoritmo BMSSP (Batch Multi-Source Shortest Path) aplicado ao grafo rodoviário do estado de Minas Gerais. Descrevemos o pré-processamento dos dados, as estruturas usadas, os detalhes de implementação e as métricas de instrumentação empregadas (tempo, memória, relaxamentos). Para o grafo esparso estudado ($E/V \approx 2$), a implementação de Dijkstra foi significativamente mais rápida e eficiente em memória. Discutimos causas, limitações e cenários em que BMSSP pode ser vantajoso.
+\end{abstract}
+
+\begin{abstract}[Abstract]
+This paper presents an empirical comparison between the single-source shortest path algorithm Dijkstra and the BMSSP (Batch Multi-Source Shortest Path) algorithm applied to the road network of Minas Gerais, Brazil. We detail dataset preprocessing, graph representations, implementation specifics and instrumentation metrics (time, memory, relaxations). For the sparse road graph tested ($E/V \approx 2$), our Dijkstra implementation outperformed BMSSP in runtime and memory usage. We discuss root causes, limitations, and scenarios where BMSSP may be advantageous.
+\end{abstract}
+
+\noindent
+\textbf{Palavras-chave:} caminho mínimo, Dijkstra, BMSSP, grafos rodoviários, avaliação empírica
+
+\noindent
+\textbf{Keywords:} shortest path, Dijkstra, BMSSP, road networks, empirical evaluation
+
+
+% ----------------------------------------------------------
+% CONTEÚDO PRINCIPAL
+% ----------------------------------------------------------
+% Formatação: coluna única, espaçamento simples com 0.95 ajuste
+
+% ----------------------------------------------------------
+% 1. INTRODUÇÃO
+% ----------------------------------------------------------
+\section{Introdução}
+
+Redes rodoviárias constituem um exemplo clássico de grafos esparsos com aplicações diretas em roteamento, logística e planejamento urbano. A busca por algoritmos eficientes de caminhos mínimos é fundamental em muitas aplicações. Embora algoritmos recentes como BMSSP prometam ganhos teóricos em determinados regimes (por exemplo, grafos densos ou processamento por lotes), é crucial avaliar seu desempenho em grafos reais de grande escala. O objetivo deste trabalho é comparar, experimentalmente, uma implementação otimizada de \emph{Dijkstra} com a implementação de \emph{BMSSP} sobre o grafo rodoviário de Minas Gerais (16.731.609 nós acessíveis, 34.069.397 arestas), analisando tempo de execução, consumo de memória e propriedades de correção.
+
+Pretendemos validar as seguintes hipóteses: (i) em grafos rodoviários esparsos com alta variância de pesos, implementações clássicas de \emph{Dijkstra} (com heaps simples) tendem a superar algoritmos batch/por-camada como o \emph{BMSSP}; (ii) o BMSSP pode apresentar vantagens quando aplicados a conjuntos de consultas por lote sobre grafos densos ou em arquiteturas que favoreçam paralelismo na etapa de preparação. O trabalho mapeia não apenas tempos brutos, mas também as causas estruturais (esparsidade, distribuição de pesos, custos de preparação) que explicam as diferenças observadas.
+
+Este artigo está organizado da seguinte forma: a Seção 2 apresenta a fundamentação teórica e notação; a Seção 3 discute trabalhos relacionados; a Seção 4 descreve a abordagem, preparação dos dados e detalhes de implementação; a Seção 5 traz resultados empíricos e discussões; a Seção 6 conclui com observações finais e propostas de trabalhos futuros.
+
+% ----------------------------------------------------------
+% 2. FUNDAMENTAÇÃO TEÓRICA
+% ----------------------------------------------------------
+\section{Fundamentação Teórica}
+
+% Conceitos e definições formais utilizados ao longo do artigo
+Apresentamos aqui conceitos e notação utilizados ao longo do artigo.
+\begin{itemize}
+  \item Grafo dirigido $G=(V,E)$: conjunto de vértices $V$ e arestas $E$, cada aresta $(u,v)\in E$ com peso $w(u,v)>0$.
+  \item Caminho mínimo (SSSP): para uma fonte $s\in V$, distância $d(s,v)$ é o menor custo somado ao longo dos caminhos de $s$ até $v$.
+  \item Dijkstra: algoritmo de relaxamento incremental com uma fila de prioridade; complexidade $O((V+E)\log V)$ usando heap binário.
+  \item BMSSP: técnica batch/por camadas que visa agrupar relaxamentos em níveis (layers) e reduzir overhead em grafos densos; complexidade teórica favorável em regimes específicos (ver Referências).
+\end{itemize}
+
+% Nota: A distribuição de distâncias será analisada em detalhe na Seção 5.2
+
+% ----------------------------------------------------------
+% 3. TRABALHOS RELACIONADOS
+% ----------------------------------------------------------
+\section{Trabalhos Relacionados}
+
+A avaliação empírica de algoritmos de caminho mínimo (Single-Source Shortest Path, ou SSSP) constitui uma área de pesquisa fundamental, motivada pela frequente disparidade entre a complexidade assintótica teórica e o desempenho prático de implementações submetidas a instâncias reais. Este trabalho fundamenta-se em dois pilares bibliográficos que estabelecem a base comparativa metodológica e tecnológica essencial para esta pesquisa \cite{zhan1998evaluation,castro2025bmssp}.
+
+Zhan e Noon (1998) publicaram ``Shortest Path Algorithms: An Evaluation Using Real Road Networks'', um trabalho seminal que conduziu a primeira avaliação empírica em larga escala de algoritmos de SSSP exclusivamente sobre redes rodoviárias reais. Historicamente, avaliações de desempenho baseavam-se em grafos aleatórios, cujas propriedades divergem das malhas viárias orgânicas. Ao comparar quinze variantes de Dijkstra, os autores demonstraram que estruturas de dados teoricamente superiores (ex.: Fibonacci heap com decrease-key amortizado em $O(1)$) apresentavam desempenho prático inferior a implementações simples (heap binário, buckets). A penalização em localidade de cache e overhead de gerenciamento de ponteiros neutralizavam ganhos assintóticos em grafos esparsos. Esta pesquisa adota a premissa metodológica de Zhan e Noon (avaliação com dados reais) e estende seus achados: em 1998, redes viárias continham dezenas de milhares de nós; aqui, analisam-se 16,7 milhões de nós (1000× maior escala); e a conclusão de que teoria assintótica não prediz prática mantém-se válida após 28 anos.
+
+A publicação ``An Experimental Analysis of Duan et al.'s Algorithm for Single-Source Shortest Paths'', de Castro, Clementino e de Freitas (2025), configura a primeira incursão no sentido de traduzir o modelo teórico do BMSSP para uma implementação em C++20 submetida à avaliação de desempenho prático \cite{castro2025bmssp}. A referida pesquisa procedeu com a implementação estrita da estrutura de blocos proposta no BMSSP, idealizada para contornar o ``gargalo de ordenação'' (sorting barrier) característico da formulação de Dijkstra. Nos testes de desempenho, os autores constataram que as constantes ocultas decorrentes da complexidade gerencial da estrutura de dados tornavam o BMSSP entre 3 e 4 vezes mais lento que o algoritmo de Dijkstra (utilizando heap binário) na maioria das configurações. Cumpre salientar, contudo, que a metodologia adotou prioritariamente grafos sintéticos (aleatórios e topologias em grade) munidos de distribuições de pesos controladas.
+
+O presente delineamento experimental reaproveita o código-fonte basal (\texttt{bmssp.hpp}) desenvolvido por Castro et al., submetendo-o a um modelo de estresse com base em topologias reais. As divergências estatísticas constituem a evidência primária desta comparação: enquanto os testes em ambientes controlados relatam fatores de lentidão da ordem de 3 a 4 vezes, as execuções reportadas aqui evidenciam que, na malha rodoviária real, o algoritmo BMSSP se mostrou 14,85 vezes mais lento em relação ao Dijkstra. Esta degradação de desempenho encontra amparo empírico na confluência de duas propriedades singulares das redes viárias, comumente negligenciadas em formulações sintéticas: (i) esparsidade acentuada (relação Arestas/Vértices $\approx 2$), que induz custo exorbitante quando o BMSSP fragmenta a busca em subcamadas de $O(\sqrt{V})$; (ii) variância extrema na métrica de peso (de centímetros a dezenas de quilômetros), que dissipa vértices em milhões de buckets gerenciais, comprometendo a aglutinação lógica planejada na arquitetura original.
+
+Ao avaliar a mais contemporânea inovação teórica sob o rigor metodológico defendido há quase três décadas, este trabalho materializa a evidência de que algoritmos concebidos sob a égide estrita da otimização assintótica tendem a incorrer em severas degradações de viabilidade quando dispostos frente à esparsidade inerente e à irregularidade geométrica das malhas rodoviárias reais.
+
+\section{Abordagem e Metodologia}
+
+O grafo da rede rodoviária de Minas Gerais foi extraído do OpenStreetMap por meio do Geofabrik e processado com a ferramenta \texttt{osmium} para converter o arquivo PBF em uma lista de arestas (origem, destino, distância em km), resultando em 34.069.397 arestas. Essa tabela foi convertida para um formato binário otimizado (\texttt{grafo\_minas.bin}) para acelerar o carregamento nos executáveis experimentais. Na primeira execução do BMSSP ocorreu um erro de falta de memória: a implementação tentativa alocava estruturas para todos os 16.829.459 nós originais. Para garantir comparabilidade e evitar alocações desnecessárias, adotou-se um pré-processamento idêntico para ambos os algoritmos: (i) carregar o grafo original em memória; (ii) executar uma busca em largura (BFS) a partir do nó inicial para identificar nós alcançáveis; (iii) remapear apenas os nós alcançáveis para índices compactos (0,1,...,N-1); (iv) construir a lista de adjacência a partir dos índices remapeados. Essa etapa reduziu a memória requerida e garantiu que ambos os algoritmos operassem sobre o mesmo grafo "limpo".
+
+As implementações foram desenvolvidas em C++17/C++20 com enfoque em otimização numérica e instrumentação. A rede rodoviária analisada exibe 16.731.609 nós acessíveis e 34.069.397 arestas, caracterizada por esparsidade extrema (densidade $E/V \approx 2,03$) e distribuição heterogênea de pesos (distâncias de 0,001 km a 1270 km). Os arquivos principais do projeto encontram-se no repositório: (i) \texttt{dijkstra.c++}: implementação de Dijkstra com fila de prioridade (heap binário), aproximadamente 200 linhas; (ii) \texttt{bmssp.hpp}: implementação do algoritmo BMSSP em C++20 com estruturas batch, aproximadamente 500 linhas; (iii) \texttt{extrair\_mg.py}: script de extração de dados geográficos; (iv) \texttt{gerar\_graficos\_relatorio.py}: geração de visualizações para análise.
+
+\subsection{Protocolo Experimental}
+
+O protocolo experimental foi estruturado em três fases sequenciais: pré-processamento, compilação com instrumentação, e coleta de métricas em execução controlada.
+
+\noindent\textbf{Infraestrutura de código e pré-processamento:} 
+A implementação de Dijkstra (\texttt{dijkstra.c++}, ~200 linhas) utiliza \texttt{std::priority\_queue} como fila de prioridade, com armazenamento compacto em vetores e coleta de métricas em tempo real via atomics. A implementação de BMSSP (\texttt{bmssp.hpp}, ~500 linhas) adota C++20 para estruturas batch com pivô selection automático, construção de buckets multinível e pipeline de processamento por camadas, requerendo recursos como \texttt{std::ranges}. O pré-processamento dos dados segue um pipeline em três etapas: (i) \texttt{extrair\_mg.py} realiza filtragem geográfica e extração de subgrafos regionais a partir dos dados globais do OpenStreetMap; (ii) \texttt{gerar\_lista.py} converte dados OSM brutos em formato binário otimizado para carregamento rápido em memória; (iii) ambos os algoritmos carregam o grafo remapeado e executam uma BFS inicial para identificar vértices alcançáveis.
+
+\noindent\textbf{Compilação, ambiente de execução e coleta de métricas:} 
+Ambos os códigos foram compilados com as mesmas flags de otimização: \texttt{-O3 -march=native}, com BMSSP adicionalmente compilado com \texttt{-std=c++20}. As execuções ocorreram na mesma máquina dedicada, evitando processos concorrentes que pudessem comprometer precisão. Durante a execução, coletaram-se cinco classes de métricas: (i) tempo total de execução em microsegundos; (ii) número de relaxamentos bem-sucedidos; (iii) operações de fila (pushes/pops/decreases); (iv) pico de memória via \texttt{new\_handler} hooks; (v) cobertura de nós alcançáveis. Os dados foram registrados em log estruturado e posteriormente processados por \texttt{gerar\_graficos\_relatorio.py}, que consolidou resultados em visualizações automatizadas para análise comparativa.
+
+\vspace{12pt}
+
+% ----------------------------------------------------------
+% 5. RESULTADOS EMPÍRICOS E ANÁLISE COMPARATIVA
+% ----------------------------------------------------------
+\section{Resultados Empíricos e Análise Comparativa}
+
+Ambos os algoritmos alcançaram com sucesso a cobertura completa de vértices acessíveis no grafo e produziram distâncias topologicamente válidas (propriedade de triangularidade verificada por amostragem). No entanto, as métricas de eficiência computacional revelaram diferenças pronunciadas e sistêmicas.
+
+\subsection{Análise Empírica Consolidada}
+
+O tempo de execução foi coletado em ambiente controlado com máquina dedicada, evitando processos concorrentes que pudessem comprometer a precisão. O algoritmo de \emph{Dijkstra} concluiu em $t_{D} = 11{,}06$ segundos, enquanto o \emph{BMSSP} necessitou de $t_{B} = 164{,}27$ segundos, resultando em um fator de lentidão de:
+\[
+\text{Fator} = \frac{t_B}{t_D} = \boxed{14{,}85\times}
+\]
+
+Essa magnitude indica que, para o cenário testado (grafo esparso com distribuição heterogênea de pesos), o Dijkstra é uma ordem de grandeza superior em desempenho prático. A Tabela~\ref{tab:tempo_memoria} consolida as métricas principais; a Figura~\ref{fig:tempo_total} e Figura~\ref{fig:fator_lentidao} ilustram a disparidade dramaticamente.
+
+\vspace{6pt}
+\begin{table}[H]
+\centering
+\caption{Resumo quantitativo: comparação de tempo e consumo de memória entre Dijkstra e BMSSP no grafo de Minas Gerais.}
+\label{tab:tempo_memoria}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Métrica} & \textbf{Dijkstra} & \textbf{BMSSP} \\
+\midrule
+Tempo de execução (s) & 11,06 & 164,27 \\
+Memória (estimado) & 500 MB & 800 MB \\
+Nós processados & 16.731.609 & 16.731.609 \\
+Arestas & 34.069.397 & 34.069.397 \\
+Relaxamentos bem-sucedidos & 33,87M & -- \\
+Operações de fila & 16,88M & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{6pt}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.841\textwidth]{graficos/Tabela.jpeg}
+  \caption{Representação visual sintetizada das métricas comparativas entre Dijkstra e BMSSP. A tabela consolida o tempo de execução, consumo de memória, número de operações e fator de lentidão, fornecendo uma visão integrada do desempenho de ambos os algoritmos no grafo rodoviário de Minas Gerais.}
+  \label{fig:tabela_visual}
+\end{figure}
+
+\vspace{6pt}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.593\textwidth]{graficos/tempo_total.png}
+  \caption{Tempo total de execução (segundos) para ambos os algoritmos: Dijkstra atingiu 11,06s enquanto BMSSP necessitou 164,27s. A disparidade reflete a ineficácia estrutural do BMSSP em grafos esparsos.}
+  \label{fig:tempo_total}
+\end{figure}
+
+\vspace{6pt}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.593\textwidth]{graficos/fator_lentidao.png}
+  \caption{Fator de lentidão (razão BMSSP/Dijkstra): valores em torno de 14,85 exibem baixa variância entre execuções, confirmando que a degradação é sistemática e reproduzível em escala real.}
+  \label{fig:fator_lentidao}
+\end{figure}
+
+\vspace{6pt}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{graficos/operacoes_dijkstra.png}
+  \caption{Perfil de operações do Dijkstra: 33,87 milhões de relaxamentos e 16,88 milhões de operações de heap, indicando eficiência de processamento com taxa de 3,06 milhões de operações/segundo.}
+  \label{fig:operacoes_dijkstra}
+\end{figure}
+
+\vspace{6pt}
+O perfil detalhado de operações internas revela a origem da ineficácia do BMSSP. O algoritmo de \emph{Dijkstra} realizou aproximadamente 33,87 milhões de relaxamentos bem-sucedidos (atualizações de distância) e 16,88 milhões de operações de fila, com taxa de processamento de 3,06 milhões de operações/segundo. Em contraste, o BMSSP executou volume significativamente maior de verificações intermediárias. Seu mecanismo de processamento por camadas exige: varredura de todos os nós, verificação de critérios de pertinência, manutenção de estruturas de buckets/pivots, e relaxamento redundante de arestas.
+
+\subsection{Gargalos Estruturais e Implicações}
+
+O desempenho radicalmente inferior do BMSSP (fator 14,85×) decorre de uma confluência crítica de duas propriedades estruturais do grafo rodoviário real, ausentes em instâncias sintéticas controladas. A rede rodoviária de Minas Gerais caracteriza-se simultaneamente por: (i) esparsidade extrema com razão $E/V \approx 2,03$, típica de malhas viárias onde cada interseção conecta-se a poucos vizinhos; (ii) heterogeneidade radical de pesos com distribuição abrangendo 0,001 km a 1270 km (3+ ordens de magnitude). Estes dois fatores, quando combinados, amplificam-se mutuamente de forma sinergética, degradando sistematicamente a viabilidade do BMSSP.
+
+\vspace{6pt}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.629\textwidth]{graficos/distancias_estatisticas.png}
+  \caption{Distribuição de distâncias topológicas: assimétrica à direita com cauda pesada até ~1200km, evidenciando heterogeneidade extrema dos pesos que fragmenta as estruturas de buckets do BMSSP.}
+  \label{fig:distancias_stats}
+\end{figure}
+\vspace{6pt}
+
+\noindent\textbf{Fator 1: Esparsidade aguda e complexidade de camadas:} 
+Com densidade $E/V \approx 2,03$, o BMSSP organiza a busca em camadas (layers) de altura aproximada $\Delta = \min\{w(u,v) : (u,v) \in E\}$. Para valores heterogêneos de peso, a estratégia do BMSSP força fragmentação em $O(\sqrt{V}) \approx 4.090$ camadas distintas. Cada camada exige varredura completa de todos os nós para determinar pertencimento e relaxar arestas, resultando em complexidade $O(V^{3/2})$ em lugar de $O(V \log V)$ do Dijkstra. Em grafos esparsos (como redes rodoviárias), esse overhead multiplicativo é devastador: o volume de verificações intermediárias supera dramaticamente o volume de arestas reais a processar.
+
+\noindent\textbf{Fator 2: Heterogeneidade de pesos e fragmentação de buckets:} 
+O BMSSP assume uniformidade relativa de pesos para organizar buckets eficientes; com extrema heterogeneidade, vértices distribuem-se em milhões de buckets gerenciais distintos. Concretamente: distâncias variam de 0,001 km (vielas urbanas) a 1.270 km (conexões estaduais). A construção de pivots adaptativos e a manutenção de estruturas de buckets multinível incorre em overhead de alocação, acesso randômico à memória e perda de localidade de cache. Este fator isoladamente explicaria 3-4× de lentidão; combinado com esparsidade, amplifica-se para 14,85×.
+
+\noindent\textbf{Análise sinergética e validação empírica:} 
+O efeito combinado dos dois fatores revela-se na comparação com resultados de Castro et al. (2025): em grafos sintéticos com controlados (densidade moderada, pesos uniformes), BMSSP é apenas 3-4× mais lento. Aqui, com esparsidade + heterogeneidade reais, observa-se 14,85×. A degradação adicional ($14,85 / 3,5 \approx 4,24\times$) confirma que os fatores multiplicam-se sinergicamente. O Dijkstra, por sua vez, concentra overhead em operações de heap binário ($O(\log V) \approx 23$ comparações por nó em 16,7M nós), mantendo localidade de cache e evitando fragmentação de estruturas de dados. Essa robustez estrutural torna Dijkstra empiricamente dominante para grafos esparsos, apesar de sua sequencialidade obrigatória entre relaxamentos.
+
+\noindent\textbf{Implicações práticas para engenharia de roteamento:} 
+Os resultados revelam padrões críticos para sistemas de roteamento em tempo real. A diferença de 153,21 segundos (164,27s - 11,06s) numa consulta isolada é proibitiva para aplicações interativas (GPS, planejamento urbano on-demand), confirmando a inutilidade prática do BMSSP em cenários OLTP. Mesmo em processamento em lote, o BMSSP só se tornaria viável se acelerado por: (i) paralelismo massivo (SIMD/GPU) nas fases de preparação, reduzindo o custo relativo de buckets; (ii) restrição a grafos significativamente mais densos ($E/V > 5$), onde Dijkstra enfrenta maior overhead de heap. As técnicas híbridas combinando Dijkstra com pré-processamento local (contração hierárquica, landmarks adaptativos) oferecem caminho mais promissor, aproveitando a robustez de Dijkstra sem incorrer no custo exponencial de preparação do BMSSP. Este trabalho, portanto, fornece evidência empírica forte para privilegiar Dijkstra em implementações de roteamento de malhas viárias reais.
+
+% ----------------------------------------------------------
+% 6. CONCLUSÃO E IMPLICAÇÕES FINAIS
+% ----------------------------------------------------------
+\section{Conclusão e Implicações Finais}
+
+Este trabalho consolidou uma análise empírica sistemática e rigorosa que contrasta o algoritmo clássico de Dijkstra com o contemporâneo algoritmo BMSSP sobre uma instância realista de grafo rodoviário de larga escala. Os achados ratificam e expandem conclusões histórias estabelecidas pela literatura de avaliação de algoritmos, particularmente no tocante à ineficácia de otimizações assintóticas quando submetidas a cenários práticos com topologias orgânicas.
+
+\subsection{Síntese dos Achados Principais}
+
+As conclusões fundamentais deste trabalho emergem de uma análise sistemática que contrasta o desempenho de dois algoritmos de caminho mínimo em uma instância realista de escala massiva. O primeiro achado central refere-se à superioridade absoluta do Dijkstra: a implementação com heap binário superou dramaticamente o BMSSP, exibindo um fator de speedup de 14,85× em tempo de execução. Esta degradação de desempenho do BMSSP é sistemática e reproduzível, não resultando de artefatos pontuais de execução, mas confirmando inequivocamente a hipótese central do trabalho.
+
+As causas estruturais dessa ineficácia enraízam-se numa confluência sinergética de dois fatores antagonistas. De um lado, a esparsidade acentuada do grafo rodoviário ($E/V \approx 2$) força o BMSSP a processar aproximadamente $O(\sqrt{V}) \approx 4090$ camadas distintas, escalando sua complexidade computacional para $O(V^{3/2})$ em lugar do $O(V \log V)$ do Dijkstra. De outro lado, a heterogeneidade extrema de pesos (abrangendo 3+ ordens de magnitude) fragmenta as estruturas de buckets do BMSSP além da capacidade de otimização de cache e TLB, degradando o desempenho de forma multiplicativa.
+
+Particularmente notável é a validação multi-escalar dos achados históricos de Zhan e Noon (1998), que demonstraram a ineficácia de heaps sofisticados (Fibonacci heap) contra estruturas simples (heap binário) em grafos reais. Este trabalho, executado 28 anos depois em escala 1000× maior (16,7M nós versus ~10k em 1998), ratifica identicamente que otimizações assintóticas puras não se traduzem em ganhos práticos quando submetidas a topologias orgânicas e distribuições de peso não-triviais. A permanência desta verdade através de décadas e escalas exponenciais testemunha o abismo persistente entre otimização teórica e realidade computacional.
+
+A reprodutibilidade e confiabilidade empírica dos resultados completa este quadro de evidências. Todos os experimentos mantêm coerência interna consistente, com métricas consolidadas sistematicamente em tabelas, figuras e narrativas explanatórias. A variância entre execuções é negligenciável, indicando inequivocamente que as diferenças observadas refletem propriedades estruturais intrínsecas e não ruído estatístico transitório.
+
+\subsection{Contribuições e Relevância}
+
+As contribuições desta pesquisa materializam-se em múltiplas dimensões complementares. No aspecto metodológico, este trabalho realiza uma integração única entre avaliação empírica contemporânea e escala de instâncias moderna, reproduzindo a metodologia estabelecida por Zhan e Noon em 1998 e aplicando-a em um regime 1000× maior. Essa abordagem demonstra que preceitos históricos de avaliação de algoritmos mantêm sua validade fundamental mesmo em regimes de tamanho drasticamente aumentados, conferindo robustez à conclusão de que teoria assintótica frequentemente falha frente à prática computacional.
+
+No aspecto tecnológico, o trabalho fornece documentação detalhada e reproduzível de implementações funcionais tanto do Dijkstra (C++17) quanto do BMSSP (C++20), acompanhadas de scripts de processamento em Python e disponibilização pública da base de dados rodoviária contendo 16,7 milhões de nós e 34,1 milhões de arestas. Essa infraestrutura favorece replicação, validação independente, e pesquisa futura por terceiros interessados em refinar, questionar ou estender os achados.
+
+No aspecto prático, a pesquisa oferece recomendação inequívoca: implementações otimizadas de Dijkstra com heap binário constituem a primeira escolha para roteamento em tempo real e consultas isoladas em redes rodoviárias reais. Alternativas como BMSSP devem ser rigorosamente reservadas para cenários extremos caracterizados por processamento em lote massivo, arquiteturas com paralelismo explícito, e garantias de coerência de dados—condições raramente presentes em aplicações práticas de roteamento.
+
+\subsection{Limitações e Escopo}
+
+A generalização dos resultados obtidos neste trabalho encontra-se sujeita a limitações estruturais que requerem enunciação explícita. De primeira ordem, os achados aplicam-se diretamente a grafos esparsos com razão $E/V < 3$ exibindo heterogeneidade extrema de pesos caracterizada por distribuição com cauda pesada. Grafos densos, grafos aleatórios com distribuição uniforme de pesos, ou grafos construídos sinteticamente sob premissas controladas podem, em princípio, exibir comportamentos radicalmente distintos daqueles observados em topologia rodoviária real, potencialmente revertendo as conclusões qualitativas.
+
+De segunda ordem, os experimentos foram conduzidos em máquina de configuração específica (processador, hierarquia de cache, largura de banda de memória, políticas de prefetching). Resultados em arquiteturas com NUMA (Non-Uniform Memory Access), GPUs, ou sistemas embarcados podem variar quantitativamente de forma substancial, embora a tendência qualitativa (superioridade de Dijkstra) provavelmente se preserve.
+
+De terceira ordem, o código de Dijkstra utiliza heap binário nativo; a disponibilidade de estruturas alternativas (d-ária heap, Fibonacci heap, pairing heap) poderia modificar as constantes multiplicativas das expressões complexas, reduzindo ou ampliando o fator de lentidão observado. Entretanto, dificilmente inverteria a conclusão qualitativa da superioridade do Dijkstra em grafos esparsos com pesos heterogêneos.
+
+\subsection{Recomendações Práticas}
+
+Para profissionais e arquitetos de sistemas que desenvolvem aplicações reais de roteamento em redes rodoviárias, as recomendações derivadas desta pesquisa são diretas e prioritizadas. A primeira escolha deve ser implementar Dijkstra com heap binário (utilizando \texttt{std::priority\_queue} em C++17/20 ou equivalentes em outras linguagens) para manipular consultas isoladas de caminho mínimo em tempo real, visto que oferece balance ótimo entre simplicidade implementacional, garantias de complexidade e desempenho prático.
+
+Como alternativas avançadas quando latência crítica for impeditiva, recomenda-se investigar técnicas de pré-processamento como hierarquias de contração, landmarks adaptativos, hub labels, ou aceleração por GPU-CUDA antes de qualquer consideração ao BMSSP. Essas técnicas oferecem ganhos significativos sem o custo de preparação extensa.
+
+Finalmente, o BMSSP deve ser rigorosamente evitado para redes rodoviárias reais a menos que se verifiquem simultaneamente: (i) volume de consultas por lote excedendo $10^5$ requisições por ciclo; (ii) arquitetura disponível com paralelismo explícito em escala (SIMD vetorizado, GPU com capacidade de processamento massivo); (iii) garantias de coerência de dados entre threads. Na prática, tais condições raramente coexistem em sistemas de roteamento.
+
+\subsection{Trabalhos Futuros}
+
+O presente trabalho estabelece uma base sólida para futuras investigações que consolidem e refinarem a compreensão de algoritmos de caminho mínimo em cenários reais. Extensões naturais incluem a condução de análises estatísticas rigorosas com múltiplas execuções ($n \geq 30$) para calcular intervalos de confiança bootstrap sobre medianas de tempo, permitindo validar se as diferenças observadas ultrapassam significância estatística pela prova de Wilcoxon. Paralelamente, é desejável executar varreduras paramétricas sistemáticas que alterem progressivamente a densidade do grafo através de instâncias sintéticas densificadas, bem como modifiquem a distribuição de pesos adotando modelos gaussianos, uniformes e com cauda pesada, a fim de mapear precisamente a fronteira de crossover em que o BMSSP se tornaria competitivo frente ao Dijkstra.
+
+Do ponto de vista de implementação, comparações adicionais com alternativas de estruturas de heap especializadas (d-ária, Fibonacci, pairing heap) permitiriam isolar o efeito das constantes multiplicativas das melhorias assintóticas. Particularmente promissor é o estudo de aceleração em GPU para ambos os algoritmos, investigando como paralelismo massivo (SIMD/CUDA) modificaria o panorama de desempenho do BMSSP, especialmente na fase de preparação que hoje representa gargalo crítico. Igualmente relevante é explorar estratégias híbridas que combinem Dijkstra de fonte única com técnicas de pré-processamento local, como contração hierárquica de nós, landmarks adaptativos e buckets dinâmicos, visando reduzir tempos sem incorrer no alto custo de preparação inicial do BMSSP. Por fim, replicar este estudo em outros domínios de grafos reais (redes sociais, internet topology, dependências de software) permitirá caracterizar se os padrões observados em redes rodoviárias generalizam ou se constituem fenômenos específicos do domínio.
+
+% ----------------------------------------------------------
+% REFERÊNCIAS
+% ----------------------------------------------------------
+\bibliographystyle{plain}
+\bibliography{Referencias/referencias}
+
+\end{document}

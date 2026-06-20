@@ -1,0 +1,41 @@
+TRABALHOS RELACIONADOS
+
+A avaliação empírica de algoritmos de caminho mínimo (Single-Source Shortest Path — SSSP) constitui uma área de pesquisa fundamental, motivada pela frequente disparidade entre a complexidade assintótica teórica e o desempenho prático de implementações submetidas a instâncias reais. Para fundamentar a avaliação conduzida no presente estudo — a qual contrasta o algoritmo clássico de Dijkstra (1959) com a recente proposição do algoritmo BMSSP de Duan et al. (2025) sob a perspectiva de uma rede rodoviária de larga escala —, delineiam-se a seguir dois estudos fulcrais que estabelecem a base comparativa metodológica e tecnológica da pesquisa.
+
+--------------------------------------------------
+
+1. Referencial Metodológico Clássico: Zhan & Noon (1998)
+
+No estudo "Shortest Path Algorithms: An Evaluation Using Real Road Networks", Zhan e Noon (1998) conduziram uma das primeiras avaliações empíricas em larga escala de algoritmos de caminho mínimo estruturada exclusivamente sobre redes rodoviárias reais extraídas de bases cartográficas.
+
+Contexto e Descobertas: Historicamente, as avaliações de desempenho baseavam-se em grafos gerados aleatoriamente, cujas propriedades topológicas divergem significativamente das características intrínsecas de malhas viárias. Ao avaliar 15 variantes do algoritmo de Dijkstra, Zhan e Noon observaram que implementações amparadas por estruturas de dados de superioridade teórica, a exemplo do Fibonacci heap (que assegura tempo amortizado $O(1)$ para a operação decrease-key), apresentavam desempenho computacional prático inferior a implementações fundamentadas em estruturas mais simples, como heaps binários e buckets. Verificou-se que a sobrecarga associada ao gerenciamento de ponteiros e a penalização na localidade de cache inerentes ao Fibonacci heap neutralizavam seus benefícios teóricos em grafos acentuadamente esparsos.
+
+Análise Comparativa:O presente trabalho adota a premissa metodológica estabelecida por Zhan e Noon, priorizando a utilização de dados empíricos (a rede viária do estado de Minas Gerais obtida via OpenStreetMap). A articulação entre os achados de ambos os estudos evidencia paralelos significativos:*   A permanência da eficiência estrutural: De modo análogo à constatação de Zhan e Noon em 1998 quanto à inadequação prática do Fibonacci heap, os resultados aqui apresentados demonstram que, em 2026, o algoritmo de Dijkstra implementado com heap binário permanece superior a alternativas teóricas mais recentes e assintoticamente otimizadas, como o BMSSP.*   Evolução da escala de análise: Enquanto a pesquisa de 1998 esteve limitada a redes com dezenas de milhares de vértices por restrições computacionais da época, a atual avaliação valida as mesmas hipóteses em uma escala logarítmica superior, processando uma topologia composta por aproximadamente 16,7 milhões de vértices.
+
+--------------------------------------------------
+
+2. Validação Experimental do Algoritmo BMSSP: Castro et al. (2025)
+
+A publicação "An Experimental Analysis of Duan et al.'s Algorithm for Single-Source Shortest Paths", de Castro, Clementino e de Freitas (2025), configura a primeira incursão no sentido de traduzir o modelo teórico do BMSSP (Duan et al., 2025) para uma implementação em C++20 submetida à avaliação de desempenho prático.
+
+Contexto e Descobertas:A referida pesquisa procedeu com a implementação estrita da estrutura de blocos proposta no BMSSP, idealizada para contornar o "gargalo de ordenação" (sorting barrier) característico da formulação de Dijkstra. Nos testes de desempenho, os autores constataram que as constantes ocultas decorrentes da complexidade gerencial da estrutura de dados tornavam o BMSSP entre 3 e 4 vezes mais lento que o algoritmo de Dijkstra (utilizando heap binário) na maioria das configurações. Cumpre salientar, no entanto, que a metodologia adotou prioritariamente grafos sintéticos (aleatórios e topologias em grade) munidos de distribuições de pesos controladas.
+
+Análise Comparativa:O delineamento experimental desta pesquisa reaproveita o código-fonte basal (bmssp.hpp) desenvolvido por Castro et al., submetendo-o a um modelo de estresse com base em topologias reais. As divergências estatísticas constituem a evidência primária desta comparação:*   O impacto inerente aos dados não sintéticos: Enquanto os testes em ambientes controlados relatam fatores de lentidão da ordem de 3 a 4 vezes, as execuções reportadas no presente trabalho evidenciam que, na malha rodoviária real, o algoritmo BMSSP se mostrou 14,85 vezes mais lento em relação ao Dijkstra.*   Justificativa analítica da discrepância: A referida degradação de desempenho encontra amparo empírico na confluência de duas propriedades singulares das redes viárias, comumente negligenciadas em formulações sintéticas:     1.  Esparsidade acentuada: A rede viária analisada exibe baixíssima densidade de conexões (relação Arestas/Vértices $\approx 2$). Como o BMSSP fragmenta a fronteira de busca em subcamadas proporcionais a $\sqrt{V}$, a esparsidade do grafo induz um custo de iteração exorbitante na ordem de milhões de vértices.    2.  Variância na métrica de peso: As distâncias topológicas (reais) abrangem ordens de grandeza díspares (de centímetros a dezenas de quilômetros). Esta heterogeneidade dissipa os vértices por um número inflacionado de buckets gerenciais, comprometendo a aglutinação lógica planejada na arquitetura original do algoritmo.
+
+--------------------------------------------------
+
+3. Síntese e Posicionamento na Literatura
+
+Constata-se que o presente estudo ocupa a convergência teórica entre as duas bibliografias basilares supracitadas. 
+
+Por um lado, a literatura recente, capitaneada por Castro et al. (2025), postula as deficiências de processamento prático do algoritmo BMSSP em face de suas constantes operacionais, contudo mitiga as dimensões deste revés ao apoiar-se em dados controlados. Por outro lado, a literatura consagrada por Zhan e Noon (1998) estabelece o postulado incontestável de que apenas a geometria orgânica das redes reais pode deflagrar os verdadeiros limiares computacionais de implementações em grafos. 
+
+Ao avaliar a mais contemporânea inovação teórica sob o rigor metodológico defendido há quase três décadas, este trabalho materializa a evidência de que algoritmos concebidos sob a égide estrita da otimização assintótica tendem a incorrer em severas degradações de viabilidade quando dispostos frente à esparsidade inerente e à irregularidade geométrica das malhas rodoviárias reais.
+
+--------------------------------------------------
+
+Referências Bibliográficas
+
+ZHAN, F. B.; NOON, C. E. Shortest path algorithms: an evaluation using real road networks. Transportation Science, v. 32, n. 1, p. 65–73, 1998.
+
+CASTRO, L.; CLEMENTINO, T.; DE FREITAS, R. An experimental analysis of Duan et al.'s algorithm for single-source shortest paths. arXiv preprint arXiv:2511.03007v3, 2025.

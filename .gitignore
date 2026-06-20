@@ -1,2 +1,37 @@
 
+# Build artifacts and temporary files
 grafo_minas.bin
+/build/
+*.exe
+*.o
+*.out
+
+# LaTeX compilation artifacts
+Artigo/*.aux
+Artigo/*.bbl
+Artigo/*.blg
+Artigo/*.listing
+Artigo/*.log
+Artigo/*.out
+Artigo/*.toc
+Artigo/compile.log
+Artigo/pdflatex.log
+Artigo/fulllog.txt
+
+# IDE and editor
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/

@@ -1,0 +1,59 @@
+Discussão dos Resultados
+
+Comparação Empírica entre Dijkstra e BMSSP
+
+A análise realizada sobre a malha rodoviária do estado de Minas Gerais permitiu comparar o desempenho do algoritmo clássico de Dijkstra com o algoritmo BMSSP (Batch Multi-Source Shortest Path), proposto recentemente por Duan et al. (2025). O BMSSP apresenta vantagens teóricas para determinados tipos de grafos, mas os resultados obtidos neste estudo mostram que, para redes rodoviárias reais, o algoritmo de Dijkstra apresenta um desempenho superior.
+
+A Tabela 1 apresenta um resumo dos principais resultados obtidos.
+
+Tabela 1 – Comparação dos algoritmos
+
+Ambos os algoritmos alcançaram todos os vértices acessíveis do grafo, produzindo resultados válidos e respeitando a propriedade de triangularidade. Porém, o tempo de execução apresentou diferenças expressivas.
+
+O algoritmo de Dijkstra concluiu em aproximadamente 11 segundos, enquanto o BMSSP necessitou de cerca de 164 segundos, sendo aproximadamente 14,85 vezes mais lento.
+
+Gráfico 1 – Tempo de Execução
+
+AlgoritmoTempo (s)
+
+Dijkstra11,06
+
+BMSSP164,27
+
+A diferença observada pode ser explicada pelas características estruturais do grafo analisado. A rede rodoviária utilizada apresenta densidade aproximada de ≈2,03 indicando um grafo altamente esparso.
+
+Segundo Duan et al. (2025), o BMSSP foi projetado para cenários onde o número de arestas é significativamente superior ao número de vértices, situação que não ocorre em redes rodoviárias. Nesses casos, o custo associado ao gerenciamento das camadas (layers) do algoritmo acaba superando os benefícios teóricos de sua abordagem.
+
+Outro aspecto relevante é o consumo de memória. Embora os valores sejam estimados, observa-se que o BMSSP demandou aproximadamente 800 MB, enquanto o Dijkstra utilizou cerca de 500 MB.
+
+Gráfico 2 – Consumo de Memória
+
+Dijkstra | ██████████████ 500 MB
+
+BMSSP    | ████████████████████████ 800 MB
+
+Esse aumento decorre principalmente das estruturas auxiliares utilizadas pelo BMSSP para armazenar múltiplas camadas de processamento, aumentando a pressão sobre cache e largura de banda de memória.
+
+Quanto à eficiência operacional, o algoritmo de Dijkstra realizou aproximadamente 33,8 milhões de relaxamentos e 16,8 milhões de operações de atualização de prioridade (decrease-key), alcançando uma taxa de processamento de cerca de 3,06 milhões de operações por segundo.
+
+Por outro lado, a estratégia em camadas do BMSSP produz um número significativamente maior de verificações e relaxamentos intermediários, principalmente em grafos esparsos e com distribuição heterogênea de pesos, como observado no conjunto de dados utilizado.
+
+Essa característica explica parte do elevado tempo de execução registrado experimentalmente.
+
+Os resultados indicam que a estrutura do grafo influencia diretamente o desempenho dos algoritmos.
+
+Como no conjunto de dados analisado temos: Grafo esparso (E ≈ 2V); Pesos positivos e heterogêneos; Rede rodoviária real e baixa conectividade relativa. O algoritmo de Dijkstra é mais favorável, tendo em vista sua estratégia gulosa, que explora eficientemente a ordenação dos vértices através de uma fila de prioridade.
+
+Já o BMSSP tende a obter melhores resultados em ambientes com: Grafos muito densos;
+
+Pesos mais uniformes; Processamento paralelo e grandes lotes de consultas simultâneas.
+
+Portanto, a superioridade teórica do BMSSP não se refletiu no cenário avaliado, evidenciando que a escolha do algoritmo deve considerar as propriedades do problema e não apenas sua complexidade assintótica.
+
+A comparação experimental permitiu identificar os seguintes gargalos em Dijkstra: 
+
+Desempenho reduzido em grafos esparsos, dependência de operações de heap (O(log V)), escalabilidade limitada para grafos extremamente densos e baixa capacidade de paralelização. Já em BMSSP, as desvantagens são a sobrecarga de gerenciamento de camadas, o maior consumo de memória, a maior quantidade de relaxamentos redundante e a sensibilidade à heterogeneidade dos pesos;
+
+Os resultados obtidos demonstram que o algoritmo de Dijkstra foi a alternativa mais eficiente para o conjunto de dados analisado, apresentando: 14,85 vezes menor tempo de execução; 37,5% menor consumo de memória; Mesma cobertura do grafo (100%); Mesma correção dos resultados.
+
+Dessa forma, para aplicações de roteamento em redes rodoviárias e outros grafos esparsos, o algoritmo de Dijkstra permanece como a solução mais adequada. O BMSSP mostra potencial em cenários específicos de alta densidade e paralelização, mas não apresentou vantagens práticas no contexto avaliado.
